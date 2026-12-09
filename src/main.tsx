@@ -6,8 +6,16 @@ import App from './App';
 import { useUIStore } from './store/useUIStore';
 
 const updateSW = registerSW({
+  immediate: true,
+  onRegisteredSW(_swUrl, registration) {
+    if (registration) {
+      window.setInterval(() => {
+        void registration.update();
+      }, 60_000);
+    }
+  },
   onNeedRefresh() {
-    useUIStore.getState().setPwaUpdateAvailable(true, () => updateSW(true));
+    void updateSW(true);
   },
   onOfflineReady() {
     useUIStore.getState().pushToast({

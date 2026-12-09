@@ -33,6 +33,7 @@ export function BarcodeScannerSheet({ open, onClose, onDetected }: BarcodeScanne
   const [manualCode, setManualCode] = useState('');
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [scanning, setScanning] = useState(false);
+  const [videoReady, setVideoReady] = useState(false);
   const [facingMode, setFacingMode] = useState<FacingMode>('environment');
   const [devices, setDevices] = useState<MediaDeviceInfo[]>([]);
   const [selectedDeviceId, setSelectedDeviceId] = useState<string>('');
@@ -61,8 +62,10 @@ export function BarcodeScannerSheet({ open, onClose, onDetected }: BarcodeScanne
     const reader = new BrowserMultiFormatReader();
     let controls: { stop: () => void } | undefined;
     let activeStream: MediaStream | undefined;
+    let rafId = 0;
 
     const stopStreams = () => {
+      if (rafId) cancelAnimationFrame(rafId);
       try {
         controls?.stop();
       } catch {
@@ -83,16 +86,50 @@ export function BarcodeScannerSheet({ open, onClose, onDetected }: BarcodeScanne
       }
     };
 
+    const waitForVideoElement = (): Promise<HTMLVideoElement | null> =>
+      new Promise((resolve) => {
+        if (videoRef.current) {
+          resolve(videoRef.current);
+          return;
+        }
+        let tries = 0;
+        const poll = () => {
+          if (!active) {
+            resolve(null);
+            return;
+          }
+          if (videoRef.current) {
+            resolve(videoRef.current);
+            return;
+          }
+          tries += 1;
+          if (tries > 20) {
+            resolve(null);
+            return;
+          }
+          rafId = requestAnimationFrame(poll);
+        };
+        rafId = requestAnimationFrame(poll);
+      });
+
     const startCamera = async () => {
       stopStreams();
       setCameraError(null);
+      setVideoReady(false);
       setScanning(true);
 
       try {
-        const videoEl = videoRef.current;
-        if (!videoEl) return;
+        const videoEl = await waitForVideoElement();
+        if (!videoEl || !active) return;
 
-        // Try matching selected deviceId first, or facingMode ('environment' vs 'user')
+        // Ensure critical mobile inline autoplay attributes are set directly on the DOM node
+        videoEl.muted = true;
+        videoEl.playsInline = true;
+        videoEl.autoplay = true;
+        videoEl.setAttribute('muted', 'true');
+        videoEl.setAttribute('playsinline', 'true');
+        videoEl.setAttribute('autoplay', 'true');
+
         const constraints: MediaStreamConstraints = selectedDeviceId
           ? {
               video: {
@@ -114,7 +151,6 @@ export function BarcodeScannerSheet({ open, onClose, onDetected }: BarcodeScanne
         try {
           activeStream = await navigator.mediaDevices.getUserMedia(constraints);
         } catch {
-          // Fallback to generic camera request if facingMode/resolution constraint fails on device
           activeStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
         }
 
@@ -123,12 +159,16 @@ export function BarcodeScannerSheet({ open, onClose, onDetected }: BarcodeScanne
           return;
         }
 
-        // Refresh device list after permission is granted so labels are populated
+        // Attach & start live video preview immediately before starting decode loop
+        videoEl.srcObject = activeStream;
+        await videoEl.play().catch(() => {});
+        if (active) setVideoReady(true);
+
         try {
           const available = await BrowserMultiFormatReader.listVideoInputDevices();
           if (active) setDevices(available);
         } catch {
-          // Non-fatal if device enumeration fails
+          // Non-fatal
         }
 
         controls = await reader.decodeFromStream(activeStream, videoEl, (result) => {
@@ -155,6 +195,7 @@ export function BarcodeScannerSheet({ open, onClose, onDetected }: BarcodeScanne
     return () => {
       active = false;
       setScanning(false);
+      setVideoReady(false);
       stopStreams();
     };
   }, [
@@ -267,23 +308,30 @@ export function BarcodeScannerSheet({ open, onClose, onDetected }: BarcodeScanne
           </select>
         )}
 
-        <div className="relative overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-slate-950 aspect-[4/3] flex items-center justify-center">
+        <div className="relative overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-black aspect-[4/3] flex items-center justify-center">
           <video
             ref={videoRef}
-            className={`w-full h-full object-cover ${
+            onPlaying={() => setVideoReady(true)}
+            onLoadedMetadata={() => setVideoReady(true)}
+            className={`relative z-0 w-full h-full object-cover ${
               facingMode === 'user' && !selectedDeviceId ? '-scale-x-100' : ''
             }`}
             autoPlay
             muted
             playsInline
           />
+          {scanning && !videoReady && !cameraError && (
+            <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-slate-950/70 text-xs font-semibold text-slate-200">
+              Starting camera stream...
+            </div>
+          )}
           {scanning && !cameraError && (
-            <div className="pointer-events-none absolute inset-6 border-2 border-indigo-400/80 rounded-2xl shadow-[0_0_0_9999px_rgba(2,6,23,0.35)]">
+            <div className="pointer-events-none absolute inset-6 z-10 border-2 border-indigo-400/90 rounded-2xl">
               <div className="absolute inset-x-4 top-1/2 h-0.5 bg-indigo-400 animate-pulse" />
             </div>
           )}
           {cameraError && (
-            <div className="absolute inset-0 bg-slate-950/92 p-5 flex flex-col items-center justify-center text-center gap-3 text-slate-200">
+            <div className="absolute inset-0 z-20 bg-slate-950/92 p-5 flex flex-col items-center justify-center text-center gap-3 text-slate-200">
               <TriangleAlert className="h-8 w-8 text-amber-400" />
               <p className="text-xs font-medium max-w-xs leading-relaxed">{cameraError}</p>
               <Button
