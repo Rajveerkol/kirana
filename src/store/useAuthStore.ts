@@ -66,7 +66,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     }
     set({ session: null, isLocked: false });
   },
-  touchActivity: () => set({ lastActivityAt: Date.now() }),
+  touchActivity: () => {
+    const now = Date.now();
+    if (now - get().lastActivityAt >= 5000) {
+      set({ lastActivityAt: now });
+    }
+  },
   hasPermission: (permission) => {
     const session = get().session;
     if (!session) return false;

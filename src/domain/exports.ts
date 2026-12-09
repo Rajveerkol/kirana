@@ -1,4 +1,3 @@
-import { jsPDF } from 'jspdf';
 import type { Bill, BillItem, Customer, CustomerLedgerEntry, StoreProfile } from '@/db/schema';
 import { formatINR } from './money';
 import { formatBaseQuantity } from './units';
@@ -30,7 +29,8 @@ export function downloadTextFile(filename: string, content: string, mimeType = '
   URL.revokeObjectURL(url);
 }
 
-export function exportBillPdf(bill: Bill, items: BillItem[], store: StoreProfile): void {
+export async function exportBillPdf(bill: Bill, items: BillItem[], store: StoreProfile): Promise<void> {
+  const { jsPDF } = await import('jspdf');
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
   let y = 16;
 
@@ -122,14 +122,15 @@ export function exportBillPdf(bill: Bill, items: BillItem[], store: StoreProfile
   doc.save(`${bill.billNumber}.pdf`);
 }
 
-export function exportTabularReportPdf(params: {
+export async function exportTabularReportPdf(params: {
   title: string;
   subtitle: string;
   storeName: string;
   headers: string[];
   rows: string[][];
   filename: string;
-}): void {
+}): Promise<void> {
+  const { jsPDF } = await import('jspdf');
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
   let y = 16;
 
@@ -172,12 +173,12 @@ export function exportTabularReportPdf(params: {
   doc.save(params.filename);
 }
 
-export function exportCustomerLedgerPdf(
+export async function exportCustomerLedgerPdf(
   customer: Customer,
   entries: CustomerLedgerEntry[],
   store: StoreProfile,
-): void {
-  exportTabularReportPdf({
+): Promise<void> {
+  await exportTabularReportPdf({
     title: `Udhaar Khata Statement — ${customer.name}`,
     subtitle: `Phone: ${customer.phone} | Current Balance: ${formatINR(customer.currentBalancePaise)}`,
     storeName: store.storeName,

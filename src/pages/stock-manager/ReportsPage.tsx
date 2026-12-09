@@ -209,7 +209,12 @@ export function ReportsPage() {
                   <XAxis dataKey="mode" stroke="#94a3b8" fontSize={12} />
                   <YAxis stroke="#94a3b8" fontSize={12} />
                   <Tooltip formatter={(val) => `₹${val}`} />
-                  <Bar dataKey="amountRupees" fill="#4f46e5" radius={[8, 8, 0, 0]} />
+                  <Bar
+                    dataKey="amountRupees"
+                    fill="#4f46e5"
+                    radius={[8, 8, 0, 0]}
+                    isAnimationActive={false}
+                  />
                 </BarChart>
               </ResponsiveContainer>
             </div>

@@ -239,6 +239,7 @@ export function CashierDashboard() {
                     stroke="#4f46e5"
                     strokeWidth={2.5}
                     fill="url(#hourlyRevGrad)"
+                    isAnimationActive={false}
                   />
                 </AreaChart>
               </ResponsiveContainer>
@@ -264,6 +265,7 @@ export function CashierDashboard() {
                         innerRadius={38}
                         outerRadius={64}
                         paddingAngle={3}
+                        isAnimationActive={false}
                       >
                         {analytics.paymentBreakdown.map((entry, idx) => (
                           <Cell

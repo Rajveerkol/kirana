@@ -95,11 +95,17 @@
   }
 }
 
-/* Smooth glass surface used selectively on floating bars and sheets */
+/* Crisp surface on mobile GPUs; subtle glass blur on desktop viewports */
 .glass-surface {
-  background: var(--bg-glass);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: var(--bg-surface);
+}
+
+@media (min-width: 768px) {
+  .glass-surface {
+    background: var(--bg-glass);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
 }
 
 /* Shimmer skeleton animation */

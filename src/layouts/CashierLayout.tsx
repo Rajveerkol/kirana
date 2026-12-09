@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { AnimatePresence, motion } from 'motion/react';
+import { motion } from 'motion/react';
 import {
   BarChart3,
   BookOpen,
@@ -202,19 +202,16 @@ export function CashierLayout({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        {/* Animated Page Container */}
+        {/* Non-blocking Animated Page Container */}
         <main className="flex-1 min-w-0 px-3.5 sm:px-6 py-4 pb-[calc(var(--nav-height)+1.25rem+var(--safe-bottom))] md:pb-8 max-w-7xl w-full mx-auto">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={location.pathname}
-              variants={pageTransitionVariants}
-              initial="initial"
-              animate="animate"
-              exit="exit"
-            >
-              {children}
-            </motion.div>
-          </AnimatePresence>
+          <motion.div
+            key={location.pathname}
+            variants={pageTransitionVariants}
+            initial="initial"
+            animate="animate"
+          >
+            {children}
+          </motion.div>
         </main>
       </div>
 
