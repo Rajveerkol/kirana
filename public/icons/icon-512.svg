@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="kbg512" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="55%" stop-color="#312e81"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+    <linearGradient id="kaccent512" x1="128" y1="100" x2="400" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#818cf8"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#kbg512)"/>
+  <rect x="48" y="48" width="416" height="416" rx="90" stroke="rgba(255,255,255,0.15)" stroke-width="4"/>
+  <path d="M148 128H202V244L308 128H378L260 253L384 384H312L202 263V384H148V128Z" fill="#ffffff"/>
+  <circle cx="364" cy="144" r="26" fill="url(#kaccent512)"/>
+</svg>
