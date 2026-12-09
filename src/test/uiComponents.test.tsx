@@ -5,6 +5,7 @@ import { OnboardingScreen } from '@/pages/auth/OnboardingScreen';
 import { LoginScreen } from '@/pages/auth/LoginScreen';
 import { CashierLayout } from '@/layouts/CashierLayout';
 import { StockManagerLayout } from '@/layouts/StockManagerLayout';
+import { BarcodeScannerSheet } from '@/components/BarcodeScannerSheet';
 
 describe('KIRANA OS UI Screens & Layouts', () => {
   it('renders Onboarding choices for Fresh Live Store and Demo Store without Owner/Rider/Customer App links', () => {
@@ -67,5 +68,16 @@ describe('KIRANA OS UI Screens & Layouts', () => {
     expect(nav).toHaveTextContent('Inventory');
     expect(nav).toHaveTextContent('Purchases');
     expect(nav).toHaveTextContent('More');
+  });
+
+  it('renders BarcodeScannerSheet with Back Camera, Front Camera, Flip & Photo fallback controls', () => {
+    render(
+      <BarcodeScannerSheet open onClose={() => {}} onDetected={() => {}} />,
+    );
+
+    expect(screen.getByRole('button', { name: /Back Camera/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Front Camera/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Flip/i })).toBeInTheDocument();
+    expect(screen.getByText(/Capture \/ Upload Barcode Photo/i)).toBeInTheDocument();
   });
 });

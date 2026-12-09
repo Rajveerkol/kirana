@@ -1,13 +1,18 @@
 import path from 'node:path';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import basicSsl from '@vitejs/plugin-basic-ssl';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
-export default defineConfig({
-  plugins: [
-    react(),
-    tailwindcss(),
+export default defineConfig(({ mode }) => {
+  const useHttps = mode === 'https' || process.env.VITE_HTTPS === '1';
+
+  return {
+    plugins: [
+      react(),
+      tailwindcss(),
+      ...(useHttps ? [basicSsl()] : []),
     VitePWA({
       registerType: 'prompt',
       includeAssets: ['favicon.svg', 'icons/icon-192.svg', 'icons/icon-512.svg'],
@@ -60,9 +65,10 @@ export default defineConfig({
       },
     }),
   ],
-  resolve: {
-    alias: {
-      '@': path.resolve(import.meta.dirname, './src'),
+    resolve: {
+      alias: {
+        '@': path.resolve(import.meta.dirname, './src'),
+      },
     },
-  },
+  };
 });

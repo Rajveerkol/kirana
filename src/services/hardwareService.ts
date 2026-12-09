@@ -4,6 +4,7 @@
  */
 
 export interface HardwareCapabilities {
+  isSecureContext: boolean;
   cameraScannerSupported: boolean;
   webSerialSupported: boolean;
   webBluetoothSupported: boolean;
@@ -12,11 +13,14 @@ export interface HardwareCapabilities {
 
 export function detectHardwareCapabilities(): HardwareCapabilities {
   const hasNav = typeof navigator !== 'undefined';
+  const hasWin = typeof window !== 'undefined';
+  const isSecureContext = hasWin ? Boolean(window.isSecureContext) : false;
   return {
+    isSecureContext,
     cameraScannerSupported: hasNav && Boolean(navigator.mediaDevices?.getUserMedia),
     webSerialSupported: hasNav && 'serial' in navigator,
     webBluetoothSupported: hasNav && 'bluetooth' in navigator,
-    hidKeyboardScannerSupported: typeof window !== 'undefined',
+    hidKeyboardScannerSupported: hasWin,
   };
 }
 
